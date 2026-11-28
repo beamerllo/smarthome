@@ -1,0 +1,20 @@
+# Виртуальное окружение
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Настройки и секреты
+.env
+
+# База данных создаётся автоматически и не коммитится
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Служебные файлы
+_screenshots/
+.pytest_cache/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 720" width="920" height="720" role="img" aria-label="Схема умного дома: дом, связанный с лампой, камерой, замком и термометром">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#11473D"/>
+      <stop offset="1" stop-color="#0A2F29"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.4" r="0.65">
+      <stop offset="0" stop-color="#2E8B71" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#2E8B71" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.6" fill="#F6F1E7" opacity="0.08"/>
+    </pattern>
+  </defs>
+
+  <rect width="920" height="720" rx="36" fill="url(#bg)"/>
+  <rect width="920" height="720" rx="36" fill="url(#dots)"/>
+  <ellipse cx="460" cy="330" rx="330" ry="280" fill="url(#glow)"/>
+
+  <g fill="none" stroke="#8FD3BE" stroke-width="2" stroke-dasharray="6 8" opacity="0.55">
+    <path d="M460 300 C 360 250, 260 230, 190 265"/>
+    <path d="M460 320 C 570 260, 680 260, 745 320"/>
+    <path d="M430 420 C 360 470, 300 495, 225 520"/>
+    <path d="M500 430 C 590 470, 660 490, 720 545"/>
+  </g>
+
+  <g>
+    <circle cx="190" cy="265" r="35" fill="#F6F1E7"/>
+    <path d="M180 272a10 10 0 0 1 20 0Z" fill="#E8A33D"/>
+    <circle cx="190" cy="256" r="7" fill="none" stroke="#0E5A4A" stroke-width="3"/>
+    <path d="M182 250c2-6 14-6 16 0" fill="none" stroke="#E8A33D" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g>
+    <circle cx="745" cy="320" r="35" fill="#F6F1E7"/>
+    <rect x="731" y="307" width="28" height="20" rx="5" fill="none" stroke="#0E5A4A" stroke-width="3"/>
+    <circle cx="745" cy="317" r="5" fill="#E8A33D"/>
+    <path d="M738 333v6M752 333v6" stroke="#0E5A4A" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g>
+    <circle cx="225" cy="520" r="35" fill="#F6F1E7"/>
+    <rect x="213" y="506" width="24" height="20" rx="4" fill="none" stroke="#0E5A4A" stroke-width="3"/>
+    <path d="M218 506v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#E8A33D" stroke-width="3"/>
+    <circle cx="225" cy="515" r="2.5" fill="#E8A33D"/>
+  </g>
+  <g>
+    <circle cx="720" cy="545" r="35" fill="#F6F1E7"/>
+    <path d="M720 529v22M709 540h22" stroke="#0E5A4A" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="720" cy="540" r="12" fill="none" stroke="#E8A33D" stroke-width="3"/>
+  </g>
+
+  <g>
+    <path d="M460 220 560 310v190H360V310Z" fill="#0E5A4A" stroke="#F6F1E7" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M340 320 460 212l120 108" fill="none" stroke="#F6F1E7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="438" y="400" width="44" height="100" rx="6" fill="#E8A33D"/>
+    <rect x="393" y="340" width="40" height="38" rx="6" fill="none" stroke="#F6F1E7" stroke-width="3"/>
+    <path d="M413 340v38M393 359h40" stroke="#F6F1E7" stroke-width="2.5"/>
+    <rect x="487" y="340" width="40" height="38" rx="6" fill="none" stroke="#F6F1E7" stroke-width="3"/>
+    <path d="M507 340v38M487 359h40" stroke="#F6F1E7" stroke-width="2.5"/>
+  </g>
+
+  <g>
+    <rect x="52" y="70" width="206" height="82" rx="18" fill="#F6F1E7"/>
+    <text x="76" y="108" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" fill="#123B33">21 °C</text>
+    <text x="76" y="132" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#5B6B66">Комфортный климат</text>
+    <circle cx="232" cy="99" r="7" fill="#2E9E73"/>
+  </g>
+
+  <g>
+    <rect x="640" y="596" width="228" height="78" rx="18" fill="#F6F1E7"/>
+    <text x="664" y="628" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#5B6B66">Активные сценарии</text>
+    <text x="664" y="655" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#123B33">4 из 4</text>
+    <g fill="#E8A33D">
+      <circle cx="828" cy="622" r="4"/><circle cx="842" cy="622" r="4"/><circle cx="856" cy="622" r="4"/>
+    </g>
+    <rect x="804" y="638" width="52" height="6" rx="3" fill="#E3DDD0"/>
+    <rect x="804" y="638" width="52" height="6" rx="3" fill="#2E9E73"/>
+  </g>
+
+  <g transform="translate(56 560)">
+    <rect width="220" height="94" rx="18" fill="#FFFFFF" opacity="0.1"/>
+    <circle cx="38" cy="36" r="17" fill="#E8A33D"/>
+    <path d="M33 40a5 5 0 0 1 10 0Z" fill="#123B33"/>
+    <text x="70" y="34" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#D7E8E2">Освещение</text>
+    <text x="70" y="58" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="600" fill="#F6F1E7">Включено</text>
+    <rect x="70" y="70" width="126" height="7" rx="3.5" fill="#F6F1E7" opacity="0.16"/>
+    <rect x="70" y="70" width="84" height="7" rx="3.5" fill="#E8A33D"/>
+  </g>
+</svg>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Контакты — ДомРазум</title>
+  <meta name="description" content="Адрес, телефон и режим работы магазина ДомРазум. Форма обратной связи для вопросов о подборе оборудования умного дома.">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="contacts">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img src="/assets/logo.svg" alt="ДомРазум — на главную" width="42" height="42">
+        <span aria-hidden="true">
+          <span class="brand-name">ДомРазум</span>
+          <span class="brand-tagline">умный дом без сложностей</span>
+        </span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+        <ul>
+          <li><a href="/">Главная</a></li>
+          <li><a href="/catalog">Каталог</a></li>
+          <li><a href="/scenarios">Сценарии</a></li>
+          <li><a href="/cart">Корзина <span class="cart-count" data-cart-count hidden>0</span></a></li>
+          <li><a href="/contacts" aria-current="page">Контакты</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle>
+          <span class="menu-toggle-icon" aria-hidden="true"></span>
+          Меню
+        </button>
+        <a class="btn btn-ghost btn-small" href="/login" data-auth-link>Войти</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div class="page-head">
+        <p class="eyebrow">Контакты</p>
+        <h1>Поможем собрать дом, который работает</h1>
+        <p class="lead">Приходите в шоурум, позвоните или напишите. Подскажем совместимость устройств и поможем с выбором сценария.</p>
+      </div>
+
+      <div class="contacts-layout">
+        <div>
+          <div class="contact-cards">
+            <section class="contact-card" aria-labelledby="contact-address">
+              <h2 id="contact-address">Адрес</h2>
+              <address>Москва, ул. Умная, 15<br>1 этаж, вход со двора</address>
+            </section>
+            <section class="contact-card" aria-labelledby="contact-phone">
+              <h2 id="contact-phone">Телефон</h2>
+              <p><a href="tel:+74951201515">+7 (495) 120-15-15</a></p>
+              <p class="muted">Ежедневно с 10:00 до 20:00</p>
+            </section>
+            <section class="contact-card" aria-labelledby="contact-hours">
+              <h2 id="contact-hours">Режим работы</h2>
+              <p>Пн–Пт: 10:00–20:00<br>Сб–Вс: 11:00–18:00</p>
+            </section>
+            <section class="contact-card" aria-labelledby="contact-email">
+              <h2 id="contact-email">Почта</h2>
+              <p><a href="mailto:hello@domorazum.ru">hello@domorazum.ru</a></p>
+              <p class="muted">Отвечаем в течение рабочего дня</p>
+            </section>
+          </div>
+
+          <div class="slogan-card">
+            <blockquote>«Дом должен понимать вас с полуслова — а не требовать инструкцию на 40 страниц».</blockquote>
+            <p>Команда ДомРазума</p>
+          </div>
+
+          <figure class="map-card">
+            <img src="/assets/map.svg" alt="Схема проезда: магазин ДомРазум на углу улицы Умной и Технического переулка" width="800" height="450">
+          </figure>
+        </div>
+
+        <section class="feedback-card" id="feedback" aria-labelledby="feedback-title">
+          <h2 id="feedback-title">Напишите нам</h2>
+          <p>Расскажите, какую задачу хотите решить. Ответим на email и предложим подходящий набор устройств.</p>
+
+          <form id="feedback-form" novalidate>
+            <div class="form-alert" id="feedback-alert" role="status" tabindex="-1"></div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="feedback-name">Как вас зовут</label>
+                <input type="text" id="feedback-name" name="name" autocomplete="name" aria-describedby="feedback-name-error">
+                <p class="field-error" id="feedback-name-error"></p>
+              </div>
+              <div class="field">
+                <label for="feedback-email">Email для ответа</label>
+                <input type="email" id="feedback-email" name="email" autocomplete="email" aria-describedby="feedback-email-error">
+                <p class="field-error" id="feedback-email-error"></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="feedback-topic">Тема обращения</label>
+              <select id="feedback-topic" name="topic">
+                <option value="Подбор оборудования">Подбор оборудования</option>
+                <option value="Совместимость устройств">Совместимость устройств</option>
+                <option value="Доставка и оплата">Доставка и оплата</option>
+                <option value="Другое">Другое</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="feedback-message">Сообщение</label>
+              <textarea id="feedback-message" name="message" rows="6" aria-describedby="feedback-message-error" placeholder="Например: подбираю сценарий охраны для квартиры 60 м²"></textarea>
+              <p class="field-error" id="feedback-message-error"></p>
+            </div>
+
+            <div class="field">
+              <label class="check-inline" for="feedback-consent">
+                <input type="checkbox" id="feedback-consent" name="consent" aria-describedby="feedback-consent-error">
+                <span>Согласен на обработку персональных данных для ответа на обращение</span>
+              </label>
+              <p class="field-error" id="feedback-consent-error"></p>
+            </div>
+
+            <button class="btn btn-block" type="submit" id="feedback-submit">Отправить обращение</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <img src="/assets/logo.svg" alt="ДомРазум" width="42" height="42">
+            <span aria-hidden="true">
+              <span class="brand-name">ДомРазум</span>
+              <span class="brand-tagline">умный дом без сложностей</span>
+            </span>
+          </a>
+          <p>Оборудование умного дома с понятными сценариями. Помогаем выбрать то, что действительно работает вместе.</p>
+        </div>
+        <div>
+          <h2>Каталог</h2>
+          <nav class="footer-nav" aria-label="Навигация в подвале">
+            <ul>
+              <li><a href="/catalog">Все устройства</a></li>
+              <li><a href="/scenarios">Сценарии</a></li>
+              <li><a href="/cart">Корзина</a></li>
+              <li><a href="/profile">Личный кабинет</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div>
+          <h2>Магазин</h2>
+          <nav class="footer-nav" aria-label="Информация о магазине">
+            <ul>
+              <li><a href="/contacts">Контакты</a></li>
+              <li><a href="/login">Вход и регистрация</a></li>
+              <li><a href="/contacts#feedback">Обратная связь</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 ДомРазум</span>
+        <span>Учебный проект · вариант 15</span>
+        <span>Дом, который понимает задачу</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/common.js"></script>
+  <script type="module" src="/js/contacts.js"></script>
+</body>
+</html>

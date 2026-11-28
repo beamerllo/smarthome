@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Устройство — ДомРазум</title>
+  <meta name="description" content="Подробная информация об устройстве умного дома: характеристики, совместимость, цена и наличие.">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="device">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img src="/assets/logo.svg" alt="ДомРазум — на главную" width="42" height="42">
+        <span aria-hidden="true">
+          <span class="brand-name">ДомРазум</span>
+          <span class="brand-tagline">умный дом без сложностей</span>
+        </span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+        <ul>
+          <li><a href="/">Главная</a></li>
+          <li><a href="/catalog">Каталог</a></li>
+          <li><a href="/scenarios">Сценарии</a></li>
+          <li><a href="/cart">Корзина <span class="cart-count" data-cart-count hidden>0</span></a></li>
+          <li><a href="/contacts">Контакты</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle>
+          <span class="menu-toggle-icon" aria-hidden="true"></span>
+          Меню
+        </button>
+        <a class="btn btn-ghost btn-small" href="/login" data-auth-link>Войти</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div id="device-root">
+        <div class="loading-block" role="status">
+          <h1 class="visually-hidden">Карточка устройства</h1>
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Загружаем устройство…</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="related" id="related-section" aria-labelledby="related-title" hidden>
+      <div class="container">
+        <div class="section-head">
+          <h2 id="related-title">Похожие устройства</h2>
+          <a class="link-arrow" href="/catalog">Весь каталог</a>
+        </div>
+        <div class="related-grid" id="related-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <img src="/assets/logo.svg" alt="ДомРазум" width="42" height="42">
+            <span aria-hidden="true">
+              <span class="brand-name">ДомРазум</span>
+              <span class="brand-tagline">умный дом без сложностей</span>
+            </span>
+          </a>
+          <p>Оборудование умного дома с понятными сценариями. Помогаем выбрать то, что действительно работает вместе.</p>
+        </div>
+        <div>
+          <h2>Каталог</h2>
+          <nav class="footer-nav" aria-label="Навигация в подвале">
+            <ul>
+              <li><a href="/catalog">Все устройства</a></li>
+              <li><a href="/scenarios">Сценарии</a></li>
+              <li><a href="/cart">Корзина</a></li>
+              <li><a href="/profile">Личный кабинет</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div>
+          <h2>Магазин</h2>
+          <nav class="footer-nav" aria-label="Информация о магазине">
+            <ul>
+              <li><a href="/contacts">Контакты</a></li>
+              <li><a href="/login">Вход и регистрация</a></li>
+              <li><a href="/contacts#feedback">Обратная связь</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 ДомРазум</span>
+        <span>Учебный проект · вариант 15</span>
+        <span>Дом, который понимает задачу</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/common.js"></script>
+  <script type="module" src="/js/device.js"></script>
+</body>
+</html>

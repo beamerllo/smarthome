@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход — ДомРазум</title>
+  <meta name="description" content="Войдите в аккаунт ДомРазума, чтобы сохранять корзину и видеть свои заказы.">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="login">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img src="/assets/logo.svg" alt="ДомРазум — на главную" width="42" height="42">
+        <span aria-hidden="true">
+          <span class="brand-name">ДомРазум</span>
+          <span class="brand-tagline">умный дом без сложностей</span>
+        </span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+        <ul>
+          <li><a href="/">Главная</a></li>
+          <li><a href="/catalog">Каталог</a></li>
+          <li><a href="/scenarios">Сценарии</a></li>
+          <li><a href="/cart">Корзина <span class="cart-count" data-cart-count hidden>0</span></a></li>
+          <li><a href="/contacts">Контакты</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle>
+          <span class="menu-toggle-icon" aria-hidden="true"></span>
+          Меню
+        </button>
+        <a class="btn btn-ghost btn-small" href="/login" data-auth-link>Войти</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div class="auth-layout">
+        <section class="auth-card" aria-labelledby="auth-title">
+          <p class="eyebrow">Аккаунт</p>
+          <h1 id="auth-title">Вход в ДомРазум</h1>
+          <p>Ваша корзина, заказы и сохранённые наборы ждут в личном кабинете.</p>
+
+          <form class="auth-form" id="auth-form" novalidate>
+            <div class="form-alert" id="auth-alert" role="alert"></div>
+
+            <div class="field">
+              <label for="auth-email">Email</label>
+              <input type="email" id="auth-email" name="email" autocomplete="email" aria-describedby="auth-email-error">
+              <p class="field-error" id="auth-email-error"></p>
+            </div>
+
+            <div class="field">
+              <label for="auth-password">Пароль</label>
+              <input type="password" id="auth-password" name="password" autocomplete="current-password" aria-describedby="auth-password-error">
+              <p class="field-error" id="auth-password-error"></p>
+            </div>
+
+            <button class="btn btn-block" type="submit" id="auth-submit">Войти</button>
+          </form>
+
+          <div class="demo-hint">
+            Тестовый аккаунт для проверки: <code>demo@domorazum.ru</code>, пароль <code>Demo12345</code>.
+          </div>
+
+          <p class="auth-switch">Ещё нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+        </section>
+
+        <aside class="auth-aside">
+          <div>
+            <h2>Один аккаунт — весь дом</h2>
+            <p>После входа корзина сохраняется на сервере, а оформленные заказы видны в кабинете с составом и статусом.</p>
+            <ul>
+              <li>Корзина на любом устройстве</li>
+              <li>История заказов и статусы</li>
+              <li>Быстрое добавление готовых сценариев</li>
+            </ul>
+          </div>
+          <img src="/assets/hero.svg" alt="Иллюстрация умного дома со связанными устройствами" width="920" height="720">
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© 2026 ДомРазум</span>
+        <span>Учебный проект · вариант 15</span>
+        <span><a href="/contacts">Связаться с нами</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/common.js"></script>
+  <script type="module" src="/js/auth.js"></script>
+</body>
+</html>

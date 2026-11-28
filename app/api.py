@@ -1,0 +1,214 @@
+"""HTTP API приложения."""
+import re
+import sqlite3
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+
+from . import repository
+from .schemas import (
+    CartAddPayload,
+    CartUpdatePayload,
+    FeedbackPayload,
+    LoginPayload,
+    RegisterPayload,
+)
+from .security import get_optional_user, hash_password, require_user, verify_password
+
+router = APIRouter(prefix="/api")
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[A-Za-zА-Яа-я]{2,}$")
+PASSWORD_ALLOWED = re.compile(r"^[A-Za-z0-9!@#$%^&*()_+\-=\[\]{};:'\",.<>/?\\|`~ ]+$")
+
+
+def _clean_text(value: str) -> str:
+    return " ".join(value.strip().split())
+
+
+def _validate_registration(payload: RegisterPayload) -> tuple[str, str, str]:
+    name = _clean_text(payload.name)
+    email = payload.email.strip().lower()
+    password = payload.password
+
+    if not 2 <= len(name) <= 60:
+        raise HTTPException(422, "Имя должно содержать от 2 до 60 символов")
+    if not EMAIL_RE.match(email) or len(email) > 120:
+        raise HTTPException(422, "Укажите корректный адрес электронной почты")
+    if not 8 <= len(password) <= 64:
+        raise HTTPException(422, "Пароль должен содержать от 8 до 64 символов")
+    if len(password.encode("utf-8")) > 72:
+        raise HTTPException(422, "Пароль слишком длинный")
+    if not re.search(r"[A-Za-zА-Яа-я]", password) or not re.search(r"\d", password):
+        raise HTTPException(422, "Пароль должен содержать букву и цифру")
+    if not PASSWORD_ALLOWED.match(password):
+        raise HTTPException(422, "Пароль содержит недопустимые символы")
+    return name, email, password
+
+
+def _validate_quantity(quantity: int) -> int:
+    if not 1 <= quantity <= 10:
+        raise HTTPException(422, "Количество должно быть от 1 до 10")
+    return quantity
+
+
+@router.get("/health")
+def health() -> dict:
+    return {"status": "ok"}
+
+
+@router.get("/meta")
+def catalog_meta() -> dict:
+    return repository.get_catalog_meta()
+
+
+@router.get("/devices")
+def devices(
+    category: list[str] = Query(default=[]),
+    protocol: list[str] = Query(default=[]),
+    min_price: int | None = Query(default=None, ge=0),
+    max_price: int | None = Query(default=None, ge=0),
+    search: str | None = Query(default=None, max_length=80),
+    sort: str = Query(default="popular"),
+    featured: bool = Query(default=False),
+) -> dict:
+    if min_price is not None and max_price is not None and min_price > max_price:
+        raise HTTPException(422, "Минимальная цена не может быть больше максимальной")
+    if sort not in repository.SORT_OPTIONS:
+        raise HTTPException(422, "Неизвестный вариант сортировки")
+
+    items = repository.list_devices(
+        categories=category,
+        protocols=protocol,
+        min_price=min_price,
+        max_price=max_price,
+        search=search,
+        sort=sort,
+        featured=featured,
+    )
+    return {"items": items, "total": len(items)}
+
+
+@router.get("/devices/{device_id}")
+def device_detail(device_id: int) -> dict:
+    device = repository.get_device(device_id)
+    if device is None:
+        raise HTTPException(404, "Устройство не найдено")
+    return device
+
+
+@router.get("/scenarios")
+def scenarios() -> dict:
+    return {"items": repository.list_scenarios()}
+
+
+@router.post("/register", status_code=status.HTTP_201_CREATED)
+def register(payload: RegisterPayload, request: Request) -> dict:
+    name, email, password = _validate_registration(payload)
+
+    if repository.get_user_by_email(email) is not None:
+        raise HTTPException(409, "Пользователь с таким email уже зарегистрирован")
+
+    try:
+        user = repository.create_user(name, email, hash_password(password))
+    except sqlite3.IntegrityError:
+        raise HTTPException(409, "Пользователь с таким email уже зарегистрирован")
+
+    request.session["user_id"] = user["id"]
+    return {"user": user}
+
+
+@router.post("/login")
+def login(payload: LoginPayload, request: Request) -> dict:
+    email = payload.email.strip().lower()
+    user = repository.get_user_by_email(email)
+    if user is None or not verify_password(payload.password, user["password_hash"]):
+        raise HTTPException(401, "Неверный email или пароль")
+
+    request.session["user_id"] = user["id"]
+    return {
+        "user": {
+            "id": user["id"],
+            "name": user["name"],
+            "email": user["email"],
+            "created_at": user["created_at"],
+        }
+    }
+
+
+@router.post("/logout")
+def logout(request: Request) -> dict:
+    request.session.clear()
+    return {"status": "ok"}
+
+
+@router.get("/me")
+def me(request: Request) -> dict:
+    user = get_optional_user(request)
+    if user is None:
+        raise HTTPException(401, "Требуется вход в аккаунт")
+    return {"user": user}
+
+
+@router.post("/feedback", status_code=status.HTTP_201_CREATED)
+def feedback(payload: FeedbackPayload) -> dict:
+    name = _clean_text(payload.name)
+    email = payload.email.strip().lower()
+    topic = _clean_text(payload.topic) or "Общий вопрос"
+    message = payload.message.strip()
+
+    if not 2 <= len(name) <= 60:
+        raise HTTPException(422, "Имя должно содержать от 2 до 60 символов")
+    if not EMAIL_RE.match(email) or len(email) > 120:
+        raise HTTPException(422, "Укажите корректный адрес электронной почты")
+    if len(topic) > 80:
+        raise HTTPException(422, "Тема обращения слишком длинная")
+    if not 10 <= len(message) <= 2000:
+        raise HTTPException(422, "Сообщение должно содержать от 10 до 2000 символов")
+
+    repository.add_feedback(name, email, topic, message)
+    return {"status": "ok"}
+
+
+@router.get("/cart")
+def cart(user: dict = Depends(require_user)) -> dict:
+    return repository.get_cart(user["id"])
+
+
+@router.post("/cart")
+def add_to_cart(payload: CartAddPayload, user: dict = Depends(require_user)) -> dict:
+    quantity = _validate_quantity(payload.quantity)
+    if repository.get_device(payload.device_id) is None:
+        raise HTTPException(404, "Устройство не найдено")
+    repository.add_to_cart(user["id"], payload.device_id, quantity)
+    return repository.get_cart(user["id"])
+
+
+@router.put("/cart/{device_id}")
+def update_cart(
+    device_id: int,
+    payload: CartUpdatePayload,
+    user: dict = Depends(require_user),
+) -> dict:
+    quantity = _validate_quantity(payload.quantity)
+    if repository.get_device(device_id) is None:
+        raise HTTPException(404, "Устройство не найдено")
+    repository.set_cart_quantity(user["id"], device_id, quantity)
+    return repository.get_cart(user["id"])
+
+
+@router.delete("/cart/{device_id}")
+def delete_from_cart(device_id: int, user: dict = Depends(require_user)) -> dict:
+    repository.remove_from_cart(user["id"], device_id)
+    return repository.get_cart(user["id"])
+
+
+@router.get("/orders")
+def orders(user: dict = Depends(require_user)) -> dict:
+    return {"items": repository.list_orders(user["id"])}
+
+
+@router.post("/orders", status_code=status.HTTP_201_CREATED)
+def checkout(user: dict = Depends(require_user)) -> dict:
+    order = repository.create_order(user["id"])
+    if order is None:
+        raise HTTPException(400, "Корзина пуста — добавьте устройства перед оформлением")
+    return order

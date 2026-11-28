@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ДомРазум — оборудование и сценарии умного дома</title>
+  <meta name="description" content="Подбор оборудования умного дома под задачу: готовые сценарии безопасности, климата, освещения и энергосбережения.">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img src="/assets/logo.svg" alt="ДомРазум — на главную" width="42" height="42">
+        <span aria-hidden="true">
+          <span class="brand-name">ДомРазум</span>
+          <span class="brand-tagline">умный дом без сложностей</span>
+        </span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+        <ul>
+          <li><a href="/">Главная</a></li>
+          <li><a href="/catalog">Каталог</a></li>
+          <li><a href="/scenarios">Сценарии</a></li>
+          <li><a href="/cart">Корзина <span class="cart-count" data-cart-count hidden>0</span></a></li>
+          <li><a href="/contacts">Контакты</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle>
+          <span class="menu-toggle-icon" aria-hidden="true"></span>
+          Меню
+        </button>
+        <a class="btn btn-ghost btn-small" href="/login" data-auth-link>Войти</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Вариант 15 · Умный дом</p>
+          <h1 id="hero-title">Дом, который собирается <em>под вашу задачу</em></h1>
+          <p>Не набор случайных гаджетов, а законченные сценарии: охрана, климат, свет и экономия энергии. Подберите оборудование и проверьте совместимость до покупки.</p>
+          <div class="hero-actions">
+            <a class="btn btn-accent" href="/scenarios">Собрать сценарий</a>
+            <a class="btn btn-ghost" href="/catalog">Смотреть каталог</a>
+          </div>
+          <ul class="hero-facts">
+            <li><span><strong data-stat-devices>19</strong> устройств в каталоге</span></li>
+            <li><span><strong data-stat-scenarios>4</strong> готовых сценария</span></li>
+            <li><span>Доставка по России бесплатно</span></li>
+          </ul>
+        </div>
+        <figure class="hero-media">
+          <img src="/assets/hero.svg" alt="Схема умного дома: дом, связанный с лампой, камерой, замком и датчиком температуры" width="920" height="720">
+        </figure>
+      </section>
+
+      <section class="section" aria-labelledby="featured-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Подборка</p>
+            <h2 id="featured-title">Выбор недели</h2>
+            <p>Шесть устройств, с которых удобно начать: от хаба до умного замка.</p>
+          </div>
+          <a class="link-arrow" href="/catalog">Весь каталог</a>
+        </div>
+        <div class="featured-grid" id="featured-grid" aria-live="polite">
+          <div class="loading-block" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Загружаем подборку…</span>
+          </div>
+        </div>
+        <noscript><p class="notice mt-24">Для загрузки подборки включите JavaScript в браузере.</p></noscript>
+      </section>
+
+      <section class="section" aria-labelledby="scenarios-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Сценарии</p>
+            <h2 id="scenarios-title">Не бывает одного «умного дома»</h2>
+            <p>Соберите набор под свою задачу — мы покажем состав и итоговую стоимость.</p>
+          </div>
+          <a class="link-arrow" href="/scenarios">Все сценарии</a>
+        </div>
+        <div class="scenario-teaser-grid" id="scenario-teasers" aria-live="polite">
+          <div class="loading-block" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Загружаем сценарии…</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Как это работает</p>
+            <h2 id="how-title">Три шага до работающего дома</h2>
+          </div>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <h3>Выберите задачу</h3>
+            <p>Охрана, климат, свет или экономия энергии. Сценарий сам соберёт подходящие устройства.</p>
+          </article>
+          <article class="step">
+            <h3>Проверьте совместимость</h3>
+            <p>В карточке указан протокол: Zigbee, Wi-Fi, Matter или Bluetooth. Понятно, нужен ли хаб.</p>
+          </article>
+          <article class="step">
+            <h3>Оформите заказ</h3>
+            <p>Добавьте набор в корзину, войдите в аккаунт и оформите доставку в пару кликов.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="cta-title">
+        <div class="cta-band">
+          <div>
+            <h2 id="cta-title">Начните с одного сценария</h2>
+            <p>Не нужно покупать всё сразу. Соберите набор под конкретную задачу, а остальное добавите позже.</p>
+          </div>
+          <a class="btn btn-accent" href="/scenarios">Подобрать набор</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <img src="/assets/logo.svg" alt="ДомРазум" width="42" height="42">
+            <span aria-hidden="true">
+              <span class="brand-name">ДомРазум</span>
+              <span class="brand-tagline">умный дом без сложностей</span>
+            </span>
+          </a>
+          <p>Оборудование умного дома с понятными сценариями. Помогаем выбрать то, что действительно работает вместе.</p>
+        </div>
+        <div>
+          <h2>Каталог</h2>
+          <nav class="footer-nav" aria-label="Навигация в подвале">
+            <ul>
+              <li><a href="/catalog">Все устройства</a></li>
+              <li><a href="/scenarios">Сценарии</a></li>
+              <li><a href="/cart">Корзина</a></li>
+              <li><a href="/profile">Личный кабинет</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div>
+          <h2>Магазин</h2>
+          <nav class="footer-nav" aria-label="Информация о магазине">
+            <ul>
+              <li><a href="/contacts">Контакты</a></li>
+              <li><a href="/login">Вход и регистрация</a></li>
+              <li><a href="/contacts#feedback">Обратная связь</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 ДомРазум</span>
+        <span>Учебный проект · вариант 15</span>
+        <span>Дом, который понимает задачу</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/common.js"></script>
+  <script type="module" src="/js/home.js"></script>
+</body>
+</html>

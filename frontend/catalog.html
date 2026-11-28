@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Каталог устройств — ДомРазум</title>
+  <meta name="description" content="Полный каталог устройств умного дома: хабы, датчики, камеры, замки, освещение, климат и шторы. Фильтры по категории, протоколу и цене.">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-page="catalog">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img src="/assets/logo.svg" alt="ДомРазум — на главную" width="42" height="42">
+        <span aria-hidden="true">
+          <span class="brand-name">ДомРазум</span>
+          <span class="brand-tagline">умный дом без сложностей</span>
+        </span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+        <ul>
+          <li><a href="/">Главная</a></li>
+          <li><a href="/catalog" aria-current="page">Каталог</a></li>
+          <li><a href="/scenarios">Сценарии</a></li>
+          <li><a href="/cart">Корзина <span class="cart-count" data-cart-count hidden>0</span></a></li>
+          <li><a href="/contacts">Контакты</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle>
+          <span class="menu-toggle-icon" aria-hidden="true"></span>
+          Меню
+        </button>
+        <a class="btn btn-ghost btn-small" href="/login" data-auth-link>Войти</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div class="page-head">
+        <p class="eyebrow">Каталог</p>
+        <h1>Устройства для вашего дома</h1>
+        <p class="lead">Фильтруйте по категории, протоколу связи и цене. Все позиции совместимы с готовыми сценариями ДомРазума.</p>
+      </div>
+
+      <div class="catalog-layout">
+        <form class="filters" id="filter-form" aria-label="Фильтры каталога" novalidate>
+          <h2>Фильтры</h2>
+          <p class="field-hint">Выберите подходящие параметры — список обновится сразу.</p>
+
+          <fieldset>
+            <legend>Категория</legend>
+            <div id="category-filters">
+              <p class="field-hint">Загружаем категории…</p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Протокол связи</legend>
+            <div id="protocol-filters">
+              <p class="field-hint">Загружаем протоколы…</p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Цена, ₽</legend>
+            <div class="price-row">
+              <label class="visually-hidden" for="min-price">Минимальная цена</label>
+              <input type="number" id="min-price" name="min_price" inputmode="numeric" min="0" step="1" placeholder="от" aria-describedby="min-price-error">
+              <span>—</span>
+              <label class="visually-hidden" for="max-price">Максимальная цена</label>
+              <input type="number" id="max-price" name="max_price" inputmode="numeric" min="0" step="1" placeholder="до" aria-describedby="max-price-error">
+            </div>
+            <p class="field-error" id="min-price-error"></p>
+            <p class="field-error" id="max-price-error"></p>
+            <p class="field-hint" id="price-hint"></p>
+          </fieldset>
+
+          <div class="filters-actions">
+            <button class="btn" type="submit">Показать</button>
+            <button class="btn btn-ghost" type="button" id="reset-filters">Сбросить фильтры</button>
+          </div>
+        </form>
+
+        <section aria-labelledby="results-title">
+          <h2 class="visually-hidden" id="results-title">Результаты подбора</h2>
+
+          <div class="results-toolbar">
+            <div class="search-field">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"></circle>
+                <path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+              <label class="visually-hidden" for="catalog-search">Поиск по каталогу</label>
+              <input type="search" id="catalog-search" placeholder="Найти устройство или бренд" autocomplete="off" maxlength="80">
+            </div>
+            <div class="sort-control">
+              <label for="sort-select">Сортировка:</label>
+              <select id="sort-select">
+                <option value="popular">Сначала популярные</option>
+                <option value="price_asc">Сначала дешёвые</option>
+                <option value="price_desc">Сначала дорогие</option>
+                <option value="name">По названию</option>
+              </select>
+            </div>
+          </div>
+
+          <p class="results-count" id="results-count" aria-live="polite">Загружаем каталог…</p>
+          <div class="catalog-grid" id="catalog-grid" aria-live="polite">
+            <div class="loading-block" role="status">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Загружаем устройства…</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <img src="/assets/logo.svg" alt="ДомРазум" width="42" height="42">
+            <span aria-hidden="true">
+              <span class="brand-name">ДомРазум</span>
+              <span class="brand-tagline">умный дом без сложностей</span>
+            </span>
+          </a>
+          <p>Оборудование умного дома с понятными сценариями. Помогаем выбрать то, что действительно работает вместе.</p>
+        </div>
+        <div>
+          <h2>Каталог</h2>
+          <nav class="footer-nav" aria-label="Навигация в подвале">
+            <ul>
+              <li><a href="/catalog">Все устройства</a></li>
+              <li><a href="/scenarios">Сценарии</a></li>
+              <li><a href="/cart">Корзина</a></li>
+              <li><a href="/profile">Личный кабинет</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div>
+          <h2>Магазин</h2>
+          <nav class="footer-nav" aria-label="Информация о магазине">
+            <ul>
+              <li><a href="/contacts">Контакты</a></li>
+              <li><a href="/login">Вход и регистрация</a></li>
+              <li><a href="/contacts#feedback">Обратная связь</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 ДомРазум</span>
+        <span>Учебный проект · вариант 15</span>
+        <span>Дом, который понимает задачу</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/common.js"></script>
+  <script type="module" src="/js/catalog.js"></script>
+</body>
+</html>

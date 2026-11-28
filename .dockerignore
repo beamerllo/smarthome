@@ -1,0 +1,13 @@
+.venv
+__pycache__
+*.pyc
+.git
+.gitignore
+.env
+data
+_screenshots
+README.md
+TZ.md
+DEPLOY.md
+docker-compose.yml
+Caddyfile
