@@ -1996,7 +1996,7 @@ a.scenario-device-name:hover {
   font-weight: 750;
 }
 
-.profile-card h1 {
+.profile-card h2 {
   font-size: 1.45rem;
   line-height: 1.2;
 }
@@ -2380,7 +2380,6 @@ a.scenario-device-name:hover {
   .container { width: calc(100% - 32px); }
   .brand img { width: 38px; height: 38px; }
   .brand-name { font-size: 18px; }
-  .cart-link { padding: 8px 11px; }
   .hero-actions .btn { width: 100%; }
   .featured-grid { grid-template-columns: 1fr; }
   .scenario-teaser-grid { grid-template-columns: 1fr; }

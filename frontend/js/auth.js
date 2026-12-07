@@ -35,7 +35,7 @@ const fields = {
       if (mode === "register") {
         if (value.length < 8) return "Пароль должен содержать минимум 8 символов";
         if (value.length > 64) return "Пароль длиннее 64 символов";
-        if (!/[A-Za-zА-Яа-я]/.test(value) || !/\d/.test(value)) {
+        if (!/[A-Za-zА-Яа-яЁё]/.test(value) || !/\d/.test(value)) {
           return "Пароль должен содержать букву и цифру";
         }
       }

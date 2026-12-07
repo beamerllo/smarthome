@@ -17,7 +17,7 @@ from .security import get_optional_user, hash_password, require_user, verify_pas
 router = APIRouter(prefix="/api")
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[A-Za-zА-Яа-я]{2,}$")
-PASSWORD_ALLOWED = re.compile(r"^[A-Za-z0-9!@#$%^&*()_+\-=\[\]{};:'\",.<>/?\\|`~ ]+$")
+PASSWORD_ALLOWED = re.compile(r"^[A-Za-zА-Яа-яЁё0-9!@#$%^&*()_+\-=\[\]{};:'\",.<>/?\\|`~ ]+$")
 
 
 def _clean_text(value: str) -> str:
@@ -37,7 +37,7 @@ def _validate_registration(payload: RegisterPayload) -> tuple[str, str, str]:
         raise HTTPException(422, "Пароль должен содержать от 8 до 64 символов")
     if len(password.encode("utf-8")) > 72:
         raise HTTPException(422, "Пароль слишком длинный")
-    if not re.search(r"[A-Za-zА-Яа-я]", password) or not re.search(r"\d", password):
+    if not re.search(r"[A-Za-zА-Яа-яЁё]", password) or not re.search(r"\d", password):
         raise HTTPException(422, "Пароль должен содержать букву и цифру")
     if not PASSWORD_ALLOWED.match(password):
         raise HTTPException(422, "Пароль содержит недопустимые символы")
