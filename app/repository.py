@@ -32,6 +32,7 @@ def list_devices(
     search: str | None = None,
     sort: str = "popular",
     featured: bool = False,
+    limit: int | None = None,
 ) -> list[dict]:
     sql = "SELECT * FROM devices WHERE 1 = 1"
     params: list = []
@@ -63,6 +64,10 @@ def list_devices(
         sql += " AND featured = 1"
 
     sql += f" ORDER BY {SORT_OPTIONS.get(sort, SORT_OPTIONS['popular'])}"
+
+    if limit is not None:
+        sql += " LIMIT ?"
+        params.append(limit)
 
     with get_connection() as conn:
         rows = conn.execute(sql, params).fetchall()
@@ -100,21 +105,25 @@ def get_catalog_meta() -> dict:
 def list_scenarios() -> list[dict]:
     with get_connection() as conn:
         scenarios = conn.execute("SELECT * FROM scenarios ORDER BY id").fetchall()
-        result = []
-        for scenario in scenarios:
-            devices = conn.execute(
-                """
-                SELECT d.* FROM devices d
-                JOIN scenario_devices sd ON sd.device_id = d.id
-                WHERE sd.scenario_id = ?
-                ORDER BY d.price ASC
-                """,
-                (scenario["id"],),
-            ).fetchall()
-            item = dict(scenario)
-            item["devices"] = [_device_from_row(row) for row in devices]
-            item["total"] = sum(device["price"] for device in item["devices"])
-            result.append(item)
+        rows = conn.execute(
+            """
+            SELECT sd.scenario_id, d.* FROM devices d
+            JOIN scenario_devices sd ON sd.device_id = d.id
+            ORDER BY d.price ASC
+            """
+        ).fetchall()
+
+    devices: dict[int, list] = {}
+    for row in rows:
+        device = _device_from_row(row)
+        devices.setdefault(device.pop("scenario_id"), []).append(device)
+
+    result = []
+    for scenario in scenarios:
+        item = dict(scenario)
+        item["devices"] = devices.get(scenario["id"], [])
+        item["total"] = sum(device["price"] for device in item["devices"])
+        result.append(item)
     return result
 
 
@@ -321,13 +330,17 @@ def list_orders(user_id: int) -> list[dict]:
         orders = conn.execute(
             "SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC", (user_id,)
         ).fetchall()
-        result = []
-        for order in orders:
-            items = conn.execute(
-                "SELECT * FROM order_items WHERE order_id = ? ORDER BY id",
-                (order["id"],),
-            ).fetchall()
-            item = dict(order)
-            item["items"] = [dict(row) for row in items]
-            result.append(item)
-    return result
+        rows = conn.execute(
+            """
+            SELECT i.* FROM order_items i
+            JOIN orders o ON o.id = i.order_id
+            WHERE o.user_id = ?
+            ORDER BY i.id
+            """,
+            (user_id,),
+        ).fetchall()
+
+    items: dict[int, list] = {}
+    for row in rows:
+        items.setdefault(row["order_id"], []).append(dict(row))
+    return [{**dict(order), "items": items.get(order["id"], [])} for order in orders]

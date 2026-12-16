@@ -17,6 +17,10 @@ def verify_password(password: str, password_hash: str) -> bool:
         return False
 
 
+# Хеш-пустышка: проверяется, когда email не найден, чтобы время ответа не отличалось.
+DUMMY_HASH = hash_password("dummy-password-for-timing")
+
+
 def get_optional_user(request: Request) -> dict | None:
     user_id = request.session.get("user_id")
     if not user_id:

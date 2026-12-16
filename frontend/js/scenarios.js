@@ -18,7 +18,7 @@ const CITIES = {
 let scenarios = [];
 let activeScenario = null;
 let selectedIds = new Set();
-let weatherRequest = 0;
+let weatherController = null;
 
 function scenarioFromUrl() {
   const slug = new URLSearchParams(window.location.search).get("scenario");
@@ -26,22 +26,17 @@ function scenarioFromUrl() {
 }
 
 function renderTabs() {
-  tabsBox.innerHTML = scenarios
-    .map(
-      (scenario) => `
-        <button class="scenario-tab" type="button" data-scenario="${escapeHtml(scenario.slug)}"
-          aria-pressed="${scenario.slug === activeScenario.slug}">
-          ${escapeHtml(scenario.title)}
-        </button>`,
-    )
-    .join("");
-
-  tabsBox.querySelectorAll("[data-scenario]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const scenario = scenarios.find((item) => item.slug === button.dataset.scenario);
-      if (scenario) selectScenario(scenario);
-    });
+  const buttons = scenarios.map((scenario) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "scenario-tab";
+    button.dataset.scenario = scenario.slug;
+    button.setAttribute("aria-pressed", String(scenario.slug === activeScenario.slug));
+    button.textContent = scenario.title;
+    button.addEventListener("click", () => selectScenario(scenario));
+    return button;
   });
+  tabsBox.replaceChildren(...buttons);
 }
 
 function renderPanel() {
@@ -211,7 +206,8 @@ async function loadWeather() {
   const city = CITIES[citySelect.value];
   if (!city) return;
 
-  const serial = ++weatherRequest;
+  // Отменяем предыдущий запрос, если пользователь уже выбрал другой город.
+  weatherController?.abort();
   weatherBody.innerHTML = `
     <div class="loading-block" role="status">
       <span class="spinner" aria-hidden="true"></span>
@@ -219,6 +215,7 @@ async function loadWeather() {
     </div>`;
 
   const controller = new AbortController();
+  weatherController = controller;
   const timeout = window.setTimeout(() => controller.abort(), 12000);
 
   try {
@@ -236,11 +233,11 @@ async function loadWeather() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     if (!data.current) throw new Error("Пустой ответ");
-    if (serial !== weatherRequest) return;
+    if (controller !== weatherController) return;
 
     renderWeather(city, data.current);
   } catch (error) {
-    if (serial !== weatherRequest) return;
+    if (controller !== weatherController) return;
     weatherBody.innerHTML = `
       <p class="weather-status" role="status">Не удалось получить данные о погоде. Проверьте подключение к интернету — каталог и сценарии продолжают работать.</p>
       <button class="btn btn-ghost btn-small" type="button" id="retry-weather">Повторить запрос</button>`;

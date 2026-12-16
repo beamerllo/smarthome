@@ -175,15 +175,17 @@ function bindPurchase(device, maxQuantity) {
 async function loadRelated(device) {
   if (!relatedSection || !relatedGrid) return;
   try {
-    const data = await api("/api/devices");
-    const items = data.items
-      .filter((item) => item.id !== device.id)
-      .sort((a, b) => {
-        const sameCategoryA = a.category === device.category ? 0 : 1;
-        const sameCategoryB = b.category === device.category ? 0 : 1;
-        return sameCategoryA - sameCategoryB;
-      })
-      .slice(0, 3);
+    const query = new URLSearchParams({ category: device.category, limit: "4" });
+    const same = await api(`/api/devices?${query}`);
+    let items = same.items.filter((item) => item.id !== device.id);
+
+    // Если в категории мало товаров, добираем популярными из каталога.
+    if (items.length < 3) {
+      const popular = await api("/api/devices?limit=7");
+      const used = new Set([device.id, ...items.map((item) => item.id)]);
+      items = items.concat(popular.items.filter((item) => !used.has(item.id)));
+    }
+    items = items.slice(0, 3);
     if (items.length === 0) return;
     relatedGrid.innerHTML = items.map(deviceCard).join("");
     relatedSection.hidden = false;

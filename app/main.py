@@ -9,7 +9,7 @@ from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
 from .api import router
-from .config import COOKIE_SECURE, FRONTEND_DIR, SECRET_KEY
+from .config import APP_ENV, COOKIE_SECURE, FRONTEND_DIR, SECRET_KEY
 from .db import init_db
 from .seed import seed_data
 
@@ -38,9 +38,9 @@ app = FastAPI(
     version="1.0.0",
     description="Учебный проект: каталог устройств умного дома и сценарии.",
     lifespan=lifespan,
-    docs_url="/api/docs",
+    docs_url=None if APP_ENV == "production" else "/api/docs",
     redoc_url=None,
-    openapi_url="/api/openapi.json",
+    openapi_url=None if APP_ENV == "production" else "/api/openapi.json",
 )
 
 app.add_middleware(GZipMiddleware, minimum_size=800)
