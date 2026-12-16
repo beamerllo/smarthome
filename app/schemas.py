@@ -22,6 +22,10 @@ class CartBatchPayload(BaseModel):
     items: list[CartAddPayload]
 
 
+class StatusPayload(BaseModel):
+    status: str
+
+
 class CartUpdatePayload(BaseModel):
     quantity: int
 

@@ -268,19 +268,31 @@ def clear_cart(user_id: int) -> None:
         conn.execute("DELETE FROM cart_items WHERE user_id = ?", (user_id,))
 
 
-def create_order(user_id: int) -> dict | None:
+def create_order(user_id: int, key: str | None = None) -> dict | None:
     """Оформляет заказ одной транзакцией: при любой ошибке откатывается всё."""
     number = "DR-" + secrets.token_hex(3).upper()
     with get_connection() as conn:
         # Блокируем запись, чтобы никто не купил тот же товар параллельно
         conn.execute("BEGIN IMMEDIATE")
+        # Заказ с таким ключом уже создан: возвращаем его, а не делаем второй
+        existing = None
+        if key:
+            existing = conn.execute(
+                "SELECT id FROM orders WHERE user_id = ? AND idempotency_key = ?",
+                (user_id, key),
+            ).fetchone()
+        if existing:
+            conn.commit()
+            return get_order(user_id, existing["id"])
+
         cart = _read_cart(conn, user_id)
         if not cart["items"]:
             return None
 
         cursor = conn.execute(
-            "INSERT INTO orders (user_id, number, total, status) VALUES (?, ?, ?, 'Принят')",
-            (user_id, number, cart["total"]),
+            "INSERT INTO orders (user_id, number, total, status, idempotency_key) "
+            "VALUES (?, ?, ?, 'Принят', ?)",
+            (user_id, number, cart["total"], key),
         )
         order_id = cursor.lastrowid
         for item in cart["items"]:
@@ -344,3 +356,49 @@ def list_orders(user_id: int) -> list[dict]:
     for row in rows:
         items.setdefault(row["order_id"], []).append(dict(row))
     return [{**dict(order), "items": items.get(order["id"], [])} for order in orders]
+
+
+# Из какого статуса в какой можно перевести заказ
+STATUS_FLOW = {
+    "Принят": ["Собирается", "Отменён"],
+    "Собирается": ["Отправлен", "Отменён"],
+    "Отправлен": ["Доставлен"],
+    "Доставлен": [],
+    "Отменён": [],
+}
+
+
+def list_all_orders() -> list[dict]:
+    with get_connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT o.id, o.number, o.total, o.status, o.created_at, u.email
+            FROM orders o JOIN users u ON u.id = o.user_id
+            ORDER BY o.id DESC
+            """
+        ).fetchall()
+    return [{**dict(row), "next": STATUS_FLOW.get(row["status"], [])} for row in rows]
+
+
+def set_order_status(order_id: int, new_status: str) -> None:
+    with get_connection() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        order = conn.execute(
+            "SELECT status FROM orders WHERE id = ?", (order_id,)
+        ).fetchone()
+        if order is None:
+            raise LookupError("Заказ не найден")
+        if new_status not in STATUS_FLOW.get(order["status"], []):
+            raise ValueError(f"Нельзя перевести из «{order['status']}» в «{new_status}»")
+        conn.execute("UPDATE orders SET status = ? WHERE id = ?", (new_status, order_id))
+        if new_status == "Отменён":
+            # Возвращаем товары на склад
+            items = conn.execute(
+                "SELECT device_id, quantity FROM order_items WHERE order_id = ?",
+                (order_id,),
+            ).fetchall()
+            for item in items:
+                conn.execute(
+                    "UPDATE devices SET stock = stock + ? WHERE id = ?",
+                    (item["quantity"], item["device_id"]),
+                )

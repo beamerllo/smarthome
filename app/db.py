@@ -111,3 +111,11 @@ def init_db() -> None:
     with get_connection() as conn:
         conn.execute("PRAGMA journal_mode = WAL")
         conn.executescript(SCHEMA)
+        # Добавляем колонку в уже существующую базу, данные не теряются
+        columns = [row["name"] for row in conn.execute("PRAGMA table_info(orders)")]
+        if "idempotency_key" not in columns:
+            conn.execute("ALTER TABLE orders ADD COLUMN idempotency_key TEXT")
+        conn.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_key "
+            "ON orders(user_id, idempotency_key)"
+        )

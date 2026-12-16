@@ -37,4 +37,11 @@ COOKIE_SECURE = os.getenv("COOKIE_SECURE", "0").strip().lower() in {
     "on",
 }
 
+# Email администраторов через запятую
+ADMIN_EMAILS = {
+    email.strip().lower()
+    for email in os.getenv("ADMIN_EMAILS", "").split(",")
+    if email.strip()
+}
+
 FRONTEND_DIR = BASE_DIR / "frontend"

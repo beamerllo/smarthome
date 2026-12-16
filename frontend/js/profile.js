@@ -52,7 +52,45 @@ function renderOrders(orders) {
     .join("")}</div>`;
 }
 
-function renderProfile(user, orders) {
+function renderAdmin(orders) {
+  return `
+    <h2>Все заказы (администратор)</h2>
+    <div id="admin-alert" class="form-alert" role="alert"></div>
+    <div class="order-list">${orders
+      .map(
+        (order) => `
+          <article class="order-card">
+            <div class="order-head">
+              <div>
+                <span class="order-number">Заказ ${escapeHtml(order.number)}</span>
+                <span class="order-date">${escapeHtml(order.email)} · ${formatPrice(order.total)}</span>
+              </div>
+              <span class="status">${escapeHtml(order.status)}</span>
+            </div>
+            ${order.next
+              .map(
+                (status) => `
+                  <button class="btn btn-ghost btn-small" type="button"
+                    data-order="${order.id}" data-status="${escapeHtml(status)}">${escapeHtml(status)}</button>`,
+              )
+              .join(" ")}
+          </article>`,
+      )
+      .join("")}</div>`;
+}
+
+async function changeStatus(orderId, status) {
+  try {
+    await api(`/api/admin/orders/${orderId}`, { method: "PUT", body: { status } });
+    await loadProfile();
+  } catch (error) {
+    const alertBox = document.querySelector("#admin-alert");
+    alertBox.className = "form-alert is-error is-visible";
+    alertBox.textContent = error.message;
+  }
+}
+
+function renderProfile(user, orders, allOrders) {
   root.innerHTML = `
     <div class="profile-layout">
       <aside class="profile-card" aria-label="Данные аккаунта">
@@ -68,10 +106,14 @@ function renderProfile(user, orders) {
           <span>${orders.length} ${plural(orders.length, "заказ", "заказа", "заказов")}</span>
         </div>
         ${renderOrders(orders)}
+        ${user.is_admin ? renderAdmin(allOrders) : ""}
       </section>
     </div>`;
 
   document.querySelector("#logout-button")?.addEventListener("click", logout);
+  root.querySelectorAll("[data-order]").forEach((button) => {
+    button.addEventListener("click", () => changeStatus(button.dataset.order, button.dataset.status));
+  });
 }
 
 async function logout() {
@@ -94,7 +136,8 @@ async function logout() {
 async function loadProfile() {
   try {
     const [me, orders] = await Promise.all([api("/api/me"), api("/api/orders")]);
-    renderProfile(me.user, orders.items);
+    const all = me.user.is_admin ? await api("/api/admin/orders") : { items: [] };
+    renderProfile(me.user, orders.items, all.items);
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
       window.location.href = "/login?next=%2Fprofile";

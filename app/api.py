@@ -2,9 +2,9 @@
 import re
 import sqlite3
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
 
-from . import repository
+from . import repository, weather
 from .rate_limit import rate_limit
 from .schemas import (
     CartAddPayload,
@@ -13,11 +13,14 @@ from .schemas import (
     FeedbackPayload,
     LoginPayload,
     RegisterPayload,
+    StatusPayload,
 )
 from .security import (
     DUMMY_HASH,
     get_optional_user,
     hash_password,
+    is_admin,
+    require_admin,
     require_user,
     verify_password,
 )
@@ -161,7 +164,7 @@ def me(request: Request) -> dict:
     user = get_optional_user(request)
     if user is None:
         raise HTTPException(401, "Требуется вход в аккаунт")
-    return {"user": user}
+    return {"user": {**user, "is_admin": is_admin(user)}}
 
 
 @router.post(
@@ -249,11 +252,44 @@ def orders(user: dict = Depends(require_user)) -> dict:
 
 
 @router.post("/orders", status_code=status.HTTP_201_CREATED)
-def checkout(user: dict = Depends(require_user)) -> dict:
+def checkout(
+    user: dict = Depends(require_user),
+    idempotency_key: str | None = Header(default=None, max_length=80),
+) -> dict:
     try:
-        order = repository.create_order(user["id"])
+        order = repository.create_order(user["id"], idempotency_key)
     except repository.StockError as error:
         raise HTTPException(409, str(error))
     if order is None:
         raise HTTPException(400, "Корзина пуста — добавьте устройства перед оформлением")
     return order
+
+
+@router.get("/admin/orders")
+def admin_orders(admin: dict = Depends(require_admin)) -> dict:
+    return {"items": repository.list_all_orders()}
+
+
+@router.put("/admin/orders/{order_id}")
+def admin_set_status(
+    order_id: int,
+    payload: StatusPayload,
+    admin: dict = Depends(require_admin),
+) -> dict:
+    try:
+        repository.set_order_status(order_id, payload.status)
+    except LookupError as error:
+        raise HTTPException(404, str(error))
+    except ValueError as error:
+        raise HTTPException(409, str(error))
+    return {"items": repository.list_all_orders()}
+
+
+@router.get("/weather")
+def city_weather(city: str = Query(max_length=20)) -> dict:
+    if city not in weather.CITIES:
+        raise HTTPException(404, "Неизвестный город")
+    try:
+        return weather.get_weather(city)
+    except (OSError, ValueError, KeyError):
+        raise HTTPException(502, "Сервис погоды не отвечает")

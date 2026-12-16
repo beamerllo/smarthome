@@ -7,12 +7,12 @@ const weatherBody = document.querySelector("#weather-body");
 const citySelect = document.querySelector("#weather-city");
 
 const CITIES = {
-  moscow: { name: "Москва", lat: 55.7558, lon: 37.6173 },
-  spb: { name: "Санкт-Петербург", lat: 59.9343, lon: 30.3351 },
-  kazan: { name: "Казань", lat: 55.7963, lon: 49.1088 },
-  ekb: { name: "Екатеринбург", lat: 56.8389, lon: 60.6057 },
-  novosibirsk: { name: "Новосибирск", lat: 55.0084, lon: 82.9357 },
-  sochi: { name: "Сочи", lat: 43.5855, lon: 39.7231 },
+  moscow: { name: "Москва" },
+  spb: { name: "Санкт-Петербург" },
+  kazan: { name: "Казань" },
+  ekb: { name: "Екатеринбург" },
+  novosibirsk: { name: "Новосибирск" },
+  sochi: { name: "Сочи" },
 };
 
 let scenarios = [];
@@ -219,23 +219,12 @@ async function loadWeather() {
   const timeout = window.setTimeout(() => controller.abort(), 12000);
 
   try {
-    const params = new URLSearchParams({
-      latitude: String(city.lat),
-      longitude: String(city.lon),
-      current:
-        "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,weather_code",
-      wind_speed_unit: "ms",
-      timezone: "auto",
-    });
-    const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, {
+    const current = await api(`/api/weather?city=${citySelect.value}`, {
       signal: controller.signal,
     });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
-    if (!data.current) throw new Error("Пустой ответ");
     if (controller !== weatherController) return;
 
-    renderWeather(city, data.current);
+    renderWeather(city, current);
   } catch (error) {
     if (controller !== weatherController) return;
     weatherBody.innerHTML = `

@@ -7,13 +7,14 @@ export class ApiError extends Error {
 }
 
 export async function api(path, options = {}) {
-  const { method = "GET", body } = options;
+  const { method = "GET", body, headers = {}, signal } = options;
   let response;
   try {
     response = await fetch(path, {
       method,
       credentials: "same-origin",
-      headers: body ? { "Content-Type": "application/json" } : {},
+      headers: body ? { "Content-Type": "application/json", ...headers } : headers,
+      signal,
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {

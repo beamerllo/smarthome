@@ -3,6 +3,9 @@ import { refreshHeader, showToast } from "./common.js";
 
 const root = document.querySelector("#cart-root");
 
+// Ключ оформления: повтор с тем же ключом не создаст второй заказ
+let orderKey = null;
+
 function renderLoading() {
   root.innerHTML = `
     <div class="loading-block" role="status">
@@ -36,6 +39,7 @@ function renderEmpty() {
 }
 
 function renderCart(cart) {
+  orderKey = null; // корзина изменилась, значит это уже другой заказ
   const items = cart.items
     .map(
       ({ device, quantity, line_total }) => `
@@ -143,7 +147,12 @@ async function checkout() {
   alertBox.textContent = "";
 
   try {
-    const order = await api("/api/orders", { method: "POST" });
+    orderKey ??= `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const order = await api("/api/orders", {
+      method: "POST",
+      headers: { "Idempotency-Key": orderKey },
+    });
+    orderKey = null;
     refreshHeader();
     root.innerHTML = `
       <div class="state-box">

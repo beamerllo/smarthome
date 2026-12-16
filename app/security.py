@@ -2,6 +2,7 @@
 import bcrypt
 from fastapi import HTTPException, Request, status
 
+from .config import ADMIN_EMAILS
 from .db import get_connection
 
 
@@ -39,4 +40,15 @@ def require_user(request: Request) -> dict:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Требуется вход в аккаунт",
         )
+    return user
+
+
+def is_admin(user: dict) -> bool:
+    return user["email"].lower() in ADMIN_EMAILS
+
+
+def require_admin(request: Request) -> dict:
+    user = require_user(request)
+    if not is_admin(user):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Только для администратора")
     return user
