@@ -143,12 +143,10 @@ async function addScenarioToCart() {
   button.textContent = "Добавляем…";
 
   try {
-    for (const device of devices) {
-      await api("/api/cart", {
-        method: "POST",
-        body: { device_id: device.id, quantity: 1 },
-      });
-    }
+    await api("/api/cart/batch", {
+      method: "POST",
+      body: { items: devices.map((device) => ({ device_id: device.id, quantity: 1 })) },
+    });
     showToast(`Набор «${activeScenario.title}» добавлен в корзину`);
     refreshHeader();
     alertBox.className = "form-alert is-success is-visible";

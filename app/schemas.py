@@ -18,6 +18,10 @@ class CartAddPayload(BaseModel):
     quantity: int = 1
 
 
+class CartBatchPayload(BaseModel):
+    items: list[CartAddPayload]
+
+
 class CartUpdatePayload(BaseModel):
     quantity: int
 

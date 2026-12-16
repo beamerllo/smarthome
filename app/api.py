@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from . import repository
 from .schemas import (
     CartAddPayload,
+    CartBatchPayload,
     CartUpdatePayload,
     FeedbackPayload,
     LoginPayload,
@@ -178,7 +179,24 @@ def add_to_cart(payload: CartAddPayload, user: dict = Depends(require_user)) -> 
     quantity = _validate_quantity(payload.quantity)
     if repository.get_device(payload.device_id) is None:
         raise HTTPException(404, "Устройство не найдено")
-    repository.add_to_cart(user["id"], payload.device_id, quantity)
+    try:
+        repository.add_to_cart(user["id"], payload.device_id, quantity)
+    except repository.StockError as error:
+        raise HTTPException(409, str(error))
+    return repository.get_cart(user["id"])
+
+
+@router.post("/cart/batch")
+def add_batch_to_cart(payload: CartBatchPayload, user: dict = Depends(require_user)) -> dict:
+    if not 1 <= len(payload.items) <= 20:
+        raise HTTPException(422, "В наборе должно быть от 1 до 20 позиций")
+    items = [(item.device_id, _validate_quantity(item.quantity)) for item in payload.items]
+    try:
+        repository.add_many_to_cart(user["id"], items)
+    except LookupError as error:
+        raise HTTPException(404, str(error))
+    except repository.StockError as error:
+        raise HTTPException(409, str(error))
     return repository.get_cart(user["id"])
 
 
@@ -191,7 +209,12 @@ def update_cart(
     quantity = _validate_quantity(payload.quantity)
     if repository.get_device(device_id) is None:
         raise HTTPException(404, "Устройство не найдено")
-    repository.set_cart_quantity(user["id"], device_id, quantity)
+    try:
+        updated = repository.set_cart_quantity(user["id"], device_id, quantity)
+    except repository.StockError as error:
+        raise HTTPException(409, str(error))
+    if not updated:
+        raise HTTPException(404, "Такой позиции нет в корзине")
     return repository.get_cart(user["id"])
 
 
@@ -208,7 +231,10 @@ def orders(user: dict = Depends(require_user)) -> dict:
 
 @router.post("/orders", status_code=status.HTTP_201_CREATED)
 def checkout(user: dict = Depends(require_user)) -> dict:
-    order = repository.create_order(user["id"])
+    try:
+        order = repository.create_order(user["id"])
+    except repository.StockError as error:
+        raise HTTPException(409, str(error))
     if order is None:
         raise HTTPException(400, "Корзина пуста — добавьте устройства перед оформлением")
     return order

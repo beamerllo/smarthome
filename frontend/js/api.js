@@ -8,12 +8,18 @@ export class ApiError extends Error {
 
 export async function api(path, options = {}) {
   const { method = "GET", body } = options;
-  const response = await fetch(path, {
-    method,
-    credentials: "same-origin",
-    headers: body ? { "Content-Type": "application/json" } : {},
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  let response;
+  try {
+    response = await fetch(path, {
+      method,
+      credentials: "same-origin",
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    // fetch падает, только если сервер недоступен
+    throw new ApiError("Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.", 0);
+  }
 
   let data = null;
   try {

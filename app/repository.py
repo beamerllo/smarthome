@@ -146,16 +146,21 @@ def create_user(name: str, email: str, password_hash: str) -> dict:
 
 def get_cart(user_id: int) -> dict:
     with get_connection() as conn:
-        rows = conn.execute(
-            """
-            SELECT c.quantity, c.added_at, d.*
-            FROM cart_items c
-            JOIN devices d ON d.id = c.device_id
-            WHERE c.user_id = ?
-            ORDER BY c.added_at DESC, c.id DESC
-            """,
-            (user_id,),
-        ).fetchall()
+        return _read_cart(conn, user_id)
+
+
+def _read_cart(conn, user_id: int) -> dict:
+    """Читает корзину через уже открытое соединение."""
+    rows = conn.execute(
+        """
+        SELECT c.quantity, c.added_at, d.*
+        FROM cart_items c
+        JOIN devices d ON d.id = c.device_id
+        WHERE c.user_id = ?
+        ORDER BY c.added_at DESC, c.id DESC
+        """,
+        (user_id,),
+    ).fetchall()
 
     items = []
     for row in rows:
@@ -177,25 +182,68 @@ def get_cart(user_id: int) -> dict:
     }
 
 
+class StockError(Exception):
+    """Товара на складе меньше, чем просят."""
+
+
+def _check_stock(name: str, stock: int, wanted: int) -> None:
+    if wanted > stock:
+        raise StockError(f"«{name}»: на складе осталось {stock} шт.")
+
+
+def _add_item(conn, user_id: int, device_id: int, quantity: int) -> None:
+    device = conn.execute(
+        "SELECT name, stock FROM devices WHERE id = ?", (device_id,)
+    ).fetchone()
+    if device is None:
+        raise LookupError("Устройство не найдено")
+    row = conn.execute(
+        "SELECT quantity FROM cart_items WHERE user_id = ? AND device_id = ?",
+        (user_id, device_id),
+    ).fetchone()
+    total = min(10, (row["quantity"] if row else 0) + quantity)
+    _check_stock(device["name"], device["stock"], total)
+    conn.execute(
+        """
+        INSERT INTO cart_items (user_id, device_id, quantity)
+        VALUES (?, ?, ?)
+        ON CONFLICT (user_id, device_id)
+        DO UPDATE SET quantity = excluded.quantity
+        """,
+        (user_id, device_id, total),
+    )
+
+
 def add_to_cart(user_id: int, device_id: int, quantity: int) -> None:
-    with get_connection() as conn:
-        conn.execute(
-            """
-            INSERT INTO cart_items (user_id, device_id, quantity)
-            VALUES (?, ?, ?)
-            ON CONFLICT (user_id, device_id)
-            DO UPDATE SET quantity = MIN(10, cart_items.quantity + excluded.quantity)
-            """,
-            (user_id, device_id, quantity),
-        )
+    add_many_to_cart(user_id, [(device_id, quantity)])
 
 
-def set_cart_quantity(user_id: int, device_id: int, quantity: int) -> None:
+def add_many_to_cart(user_id: int, items: list[tuple[int, int]]) -> None:
+    """Добавляет все позиции одной транзакцией: либо все, либо ни одной."""
     with get_connection() as conn:
-        conn.execute(
+        conn.execute("BEGIN IMMEDIATE")
+        for device_id, quantity in items:
+            _add_item(conn, user_id, device_id, quantity)
+
+
+def set_cart_quantity(user_id: int, device_id: int, quantity: int) -> bool:
+    """Возвращает False, если такой позиции в корзине нет."""
+    with get_connection() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        device = conn.execute(
+            "SELECT name, stock FROM devices WHERE id = ?", (device_id,)
+        ).fetchone()
+        if device is None:
+            return False
+        cursor = conn.execute(
             "UPDATE cart_items SET quantity = ? WHERE user_id = ? AND device_id = ?",
             (quantity, user_id, device_id),
         )
+        if cursor.rowcount == 0:
+            return False
+        # Если товара не хватает, исключение отменит UPDATE
+        _check_stock(device["name"], device["stock"], quantity)
+    return True
 
 
 def remove_from_cart(user_id: int, device_id: int) -> None:
@@ -212,12 +260,15 @@ def clear_cart(user_id: int) -> None:
 
 
 def create_order(user_id: int) -> dict | None:
-    cart = get_cart(user_id)
-    if not cart["items"]:
-        return None
-
+    """Оформляет заказ одной транзакцией: при любой ошибке откатывается всё."""
     number = "DR-" + secrets.token_hex(3).upper()
     with get_connection() as conn:
+        # Блокируем запись, чтобы никто не купил тот же товар параллельно
+        conn.execute("BEGIN IMMEDIATE")
+        cart = _read_cart(conn, user_id)
+        if not cart["items"]:
+            return None
+
         cursor = conn.execute(
             "INSERT INTO orders (user_id, number, total, status) VALUES (?, ?, ?, 'Принят')",
             (user_id, number, cart["total"]),
@@ -225,6 +276,13 @@ def create_order(user_id: int) -> dict | None:
         order_id = cursor.lastrowid
         for item in cart["items"]:
             device = item["device"]
+            # Списываем остаток, только если его хватает
+            updated = conn.execute(
+                "UPDATE devices SET stock = stock - ? WHERE id = ? AND stock >= ?",
+                (item["quantity"], device["id"], item["quantity"]),
+            )
+            if updated.rowcount == 0:
+                _check_stock(device["name"], device["stock"], item["quantity"])
             conn.execute(
                 """
                 INSERT INTO order_items (order_id, device_id, title, price, quantity, image)
